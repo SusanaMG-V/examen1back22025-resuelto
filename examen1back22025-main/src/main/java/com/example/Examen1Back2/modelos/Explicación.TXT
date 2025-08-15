@@ -1,0 +1,47 @@
+# Examen Backend 2 - Corrección y conexión a la base de datos
+
+Bueno, este proyecto estaba hecho en Spring Boot con Gradle y tenía unas cuantas cositas
+que no dejaban ni compilarlo ni conectarlo a la base de datos.
+La idea es manejar tres modelos: Curso, Docente y Usuario, y guardarlos en MySQL en una base llamada `develop_db`.
+
+---
+
+## Lo que fui encontrando y arreglando
+
+### Curso.java
+- El `@Id` estaba escrito como `@I`… eso obviamente no lo entiende Java.
+- La generación del ID decía `@Ge(strategy = IDENTITY)`… ahí faltaba
+ la palabra `GeneratedValue` y el `GenerationType`.
+- Le faltaba un punto y coma al `private String nombre` (detalles que matan).
+- El `@JoinColumn` tenía un punto y coma mal puesto.
+- El `Docente docente` estaba sin `private`, y pues no es buena práctica dejarlo público por defecto.
+- No tenía getters, setters ni un constructor completo, así que los puse.
+
+---
+
+### Docente.java
+- Arrancaba con `@Entit`… le faltaba la “y” para ser `@Entity`.
+- Tenía `@GeneratedValue` pero sin `@Id` antes.
+- No había getters ni setters para `cursos` ni `usuario`.
+- Tampoco tenía constructor vacío ni con parámetros.
+- En la relación con `Usuario` el `referencedColumnName` no concordaba con lo que hay en Usuario,
+ así que lo corregí.
+
+---
+
+### Usuario.java
+- Otra vez el `@Entit` sin la “y”.
+- `@GeneratedValue(strategy = GenerationType.)` estaba incompleto, faltaba `IDENTITY`.
+- `@Colun` estaba mal escrito, debería ser `@Column`.
+- Tenía una variable `contraseña` con ñ. Java lo acepta, pero es mejor evitar problemas
+ y poner `contrasena`.
+- Le faltaban todos los getters y setters.
+- El constructor no incluía todo lo que debía, así que lo completé.
+- La relación `@OneToOne` con Docente estaba bien en concepto, solo ajusté detalles.
+
+---
+
+## Base de datos y conexión
+1. Creé la base en MySQL:
+   ```sql
+   CREATE DATABASE develop_db;
